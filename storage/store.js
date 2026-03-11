@@ -4,8 +4,7 @@ let state = {
   users: [],
   sessions: {},   // sessionId → userId
   posts: [],
-  stolen: { cookies: [], credentials: [] },
-  postCounter: 0  // to track insertion order
+  stolen: { cookies: [], credentials: [] }
 };
 
 function resetStore() {
@@ -13,8 +12,7 @@ function resetStore() {
     users: [],
     sessions: {},
     posts: [],
-    stolen: { cookies: [], credentials: [] },
-    postCounter: 0
+    stolen: { cookies: [], credentials: [] }
   };
   seedUsers();
 }
@@ -55,13 +53,18 @@ function deleteSession(sessionId) {
 // Posts
 function createPost(authorId, content) {
   const author = state.users.find(u => u.id === authorId);
-  const post = { id: uuidv4(), authorId, username: author ? author.username : 'unknown', content, createdAt: Date.now(), order: state.postCounter++ };
+  const post = { id: uuidv4(), authorId, username: author ? author.username : 'unknown', content, createdAt: Date.now() };
   state.posts.push(post);
   return post;
 }
 
 function getPosts() {
-  return [...state.posts].sort((a, b) => b.createdAt - a.createdAt || b.order - a.order);
+  const original = state.posts;
+  return [...original].sort((a, b) => {
+    const timeDiff = b.createdAt - a.createdAt;
+    if (timeDiff !== 0) return timeDiff;
+    return original.indexOf(b) - original.indexOf(a);
+  });
 }
 
 // Stolen data
